@@ -14,9 +14,9 @@ public class SettingsController : MonoBehaviour
     private static readonly int IsActive = Shader.PropertyToID("_IsActive");
     private static readonly int OutlineIntensity = Shader.PropertyToID("_Outline_Size");
     private static readonly int OutlineColor = Shader.PropertyToID("_OutlineColor");
-    
-    [Header("Common")] [SerializeField] private Button _applyButton;
 
+    [Header("Common")] [SerializeField] private Button _applyButton;
+    
     [Header("Audio")] [SerializeField] private GameObject _audioSettingsPanel;
     [SerializeField] private Slider _masterSlider;
     [SerializeField] private Slider _musicSlider;
@@ -30,16 +30,16 @@ public class SettingsController : MonoBehaviour
     [SerializeField] private Material _outlineMaterial;
     [SerializeField] private Toggle _outlineToggle;
     [SerializeField] private Slider _outlineIntensitySlider;
-    [SerializeField] private float  _outlineMinIntensity = .0f;
-    [SerializeField] private float  _outlineMaxIntensity = .5f;
-    [SerializeField] private float  _outlineStartIntensity = .25f;
+    [SerializeField] private float _outlineMinIntensity = .0f;
+    [SerializeField] private float _outlineMaxIntensity = .5f;
+    [SerializeField] private float _outlineStartIntensity = .25f;
     [SerializeField] private FlexibleColorPicker _outlineColorPicker;
-    
+
     [Header("Subtitles")] [SerializeField] private GameObject _subtitlesSettingsPanel;
     [SerializeField] private Button _subtitlesButton;
 
     private SettingsContext _settingsContext = SettingsContext.Audio;
-
+    
     private void Start()
     {
         InitializeAudioSettings();
@@ -50,7 +50,7 @@ public class SettingsController : MonoBehaviour
 
     private void Update()
     {
-        _outlineMaterial.SetColor(OutlineColor,_outlineColorPicker.color);
+        _outlineMaterial.SetColor(OutlineColor, _outlineColorPicker.color);
     }
 
     private void InitializeAudioSettings()
@@ -83,14 +83,11 @@ public class SettingsController : MonoBehaviour
     {
         _outlineToggle.isOn = true;
         _outlineMaterial.SetFloat(IsActive, 1f);
-        _outlineToggle.onValueChanged.AddListener(isOn =>
-        {
-            _outlineMaterial.SetFloat(IsActive, isOn ? 1f : 0f);
-        });
-        
+        _outlineToggle.onValueChanged.AddListener(isOn => { _outlineMaterial.SetFloat(IsActive, isOn ? 1f : 0f); });
+
         _outlineIntensitySlider.maxValue = _outlineMaxIntensity;
         _outlineIntensitySlider.minValue = _outlineMinIntensity;
-        
+
         _outlineMaterial.SetFloat(OutlineIntensity, _outlineStartIntensity);
         _outlineIntensitySlider.value = _outlineStartIntensity;
 
@@ -125,16 +122,25 @@ public class SettingsController : MonoBehaviour
                 _graphicsSettingsPanel.SetActive(false);
                 _subtitlesSettingsPanel.SetActive(false);
                 _audioSettingsPanel.SetActive(true);
+                _audioButton.interactable = false;
+                _graphicsButton.interactable = true;
+                _subtitlesButton.interactable = true;
                 break;
             case SettingsContext.Graphics:
                 _graphicsSettingsPanel.SetActive(true);
                 _subtitlesSettingsPanel.SetActive(false);
                 _audioSettingsPanel.SetActive(false);
+                _audioButton.interactable = true;
+                _graphicsButton.interactable = false;
+                _subtitlesButton.interactable = true;
                 break;
             case SettingsContext.Subtitles:
                 _subtitlesSettingsPanel.SetActive(true);
                 _graphicsSettingsPanel.SetActive(false);
                 _audioSettingsPanel.SetActive(false);
+                _audioButton.interactable = true;
+                _graphicsButton.interactable = true;
+                _subtitlesButton.interactable = false;
                 break;
             default:
                 throw new ArgumentOutOfRangeException();
