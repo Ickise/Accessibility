@@ -12,6 +12,7 @@ public enum SettingsContext
 public class SettingsController : MonoBehaviour
 {
     private static readonly int IsActive = Shader.PropertyToID("_IsActive");
+    private static readonly int OutlineIntensity = Shader.PropertyToID("_Outline_Size");
     
     [Header("Common")] [SerializeField] private Button _applyButton;
 
@@ -27,6 +28,10 @@ public class SettingsController : MonoBehaviour
     [SerializeField] private Button _graphicsButton;
     [SerializeField] private Material _outlineMaterial;
     [SerializeField] private Toggle _outlineToggle;
+    [SerializeField] private Slider _outlineIntensitySlider;
+    [SerializeField] private float  _outlineMinIntensity = .0f;
+    [SerializeField] private float  _outlineMaxIntensity = .5f;
+    [SerializeField] private float  _outlineStartIntensity = .25f;
     
     [Header("Subtitles")] [SerializeField] private GameObject _subtitlesSettingsPanel;
     [SerializeField] private Button _subtitlesButton;
@@ -69,10 +74,22 @@ public class SettingsController : MonoBehaviour
 
     private void InitializeGraphicsSettings()
     {
-        _outlineToggle.isOn = _outlineMaterial.GetFloat(IsActive) == 1f;
+        _outlineToggle.isOn = true;
+        _outlineMaterial.SetFloat(IsActive, 1f);
         _outlineToggle.onValueChanged.AddListener(isOn =>
         {
             _outlineMaterial.SetFloat(IsActive, isOn ? 1f : 0f);
+        });
+        
+        _outlineIntensitySlider.maxValue = _outlineMaxIntensity;
+        _outlineIntensitySlider.minValue = _outlineMinIntensity;
+        
+        _outlineMaterial.SetFloat(OutlineIntensity, _outlineStartIntensity);
+        _outlineIntensitySlider.value = _outlineStartIntensity;
+
+        _outlineIntensitySlider.onValueChanged.AddListener(value =>
+        {
+            _outlineMaterial.SetFloat(OutlineIntensity, value);
         });
     }
 
