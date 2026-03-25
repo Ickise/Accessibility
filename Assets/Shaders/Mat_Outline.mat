@@ -39,12 +39,12 @@ Material:
     m_Ints: []
     m_Floats:
     - _IsActive: 1
-    - _Outline_Size: 0.15
+    - _Outline_Size: 0.12190478
     - _Outline_Thickness: 0.15
     - _QueueControl: 0
     - _QueueOffset: 0
     m_Colors:
-    - _OutlineColor: {r: 1, g: 0, b: 0, a: 1}
+    - _OutlineColor: {r: 0.42476258, g: 0.84585756, b: 0.13537776, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &8004242845842994967
