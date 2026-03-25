@@ -13,6 +13,7 @@ public class SettingsController : MonoBehaviour
 {
     private static readonly int IsActive = Shader.PropertyToID("_IsActive");
     private static readonly int OutlineIntensity = Shader.PropertyToID("_Outline_Size");
+    private static readonly int OutlineColor = Shader.PropertyToID("_OutlineColor");
     
     [Header("Common")] [SerializeField] private Button _applyButton;
 
@@ -32,6 +33,7 @@ public class SettingsController : MonoBehaviour
     [SerializeField] private float  _outlineMinIntensity = .0f;
     [SerializeField] private float  _outlineMaxIntensity = .5f;
     [SerializeField] private float  _outlineStartIntensity = .25f;
+    [SerializeField] private FlexibleColorPicker _outlineColorPicker;
     
     [Header("Subtitles")] [SerializeField] private GameObject _subtitlesSettingsPanel;
     [SerializeField] private Button _subtitlesButton;
@@ -44,6 +46,11 @@ public class SettingsController : MonoBehaviour
         InitializeGraphicsSettings();
         InitializeButtons();
         OpenPanel(SettingsContext.Audio);
+    }
+
+    private void Update()
+    {
+        _outlineMaterial.SetColor(OutlineColor,_outlineColorPicker.color);
     }
 
     private void InitializeAudioSettings()
