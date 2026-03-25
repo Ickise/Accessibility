@@ -1,0 +1,128 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+public enum SettingsContext
+{
+    Audio,
+    Graphics,
+    Subtitles
+}
+
+public class SettingsController : MonoBehaviour
+{
+    private static readonly int IsActive = Shader.PropertyToID("_IsActive");
+    
+    [Header("Common")] [SerializeField] private Button _applyButton;
+
+    [Header("Audio")] [SerializeField] private GameObject _audioSettingsPanel;
+    [SerializeField] private Slider _masterSlider;
+    [SerializeField] private Slider _musicSlider;
+    [SerializeField] private Slider _sfxSlider;
+    [SerializeField] private Slider _voiceSlider;
+    [SerializeField] private Button _audioButton;
+
+    [Header("Graphics")] [SerializeField] private GameObject _graphicsSettingsPanel;
+
+    [SerializeField] private Button _graphicsButton;
+    [SerializeField] private Material _outlineMaterial;
+    [SerializeField] private Toggle _outlineToggle;
+    
+    [Header("Subtitles")] [SerializeField] private GameObject _subtitlesSettingsPanel;
+    [SerializeField] private Button _subtitlesButton;
+
+    private SettingsContext _settingsContext = SettingsContext.Audio;
+
+    private void Start()
+    {
+        InitializeAudioSettings();
+        InitializeGraphicsSettings();
+        InitializeButtons();
+        OpenPanel(SettingsContext.Audio);
+    }
+
+    private void InitializeAudioSettings()
+    {
+        _masterSlider.value = PlayerPrefs.GetFloat("MasterVolume", 1f);
+        _musicSlider.value = PlayerPrefs.GetFloat("MusicVolume", 1f);
+        _sfxSlider.value = PlayerPrefs.GetFloat("SFXVolume", 1f);
+        _voiceSlider.value = PlayerPrefs.GetFloat("VoiceVolume", 1f);
+
+        AudioManager.Instance.SetMasterVolume(_masterSlider.value);
+        AudioManager.Instance.SetMusicVolume(_musicSlider.value);
+        AudioManager.Instance.SetSFXVolume(_sfxSlider.value);
+        AudioManager.Instance.SetVoiceVolume(_voiceSlider.value);
+
+        _masterSlider.onValueChanged.AddListener(AudioManager.Instance.SetMasterVolume);
+        _musicSlider.onValueChanged.AddListener(AudioManager.Instance.SetMusicVolume);
+        _sfxSlider.onValueChanged.AddListener(AudioManager.Instance.SetSFXVolume);
+        _voiceSlider.onValueChanged.AddListener(AudioManager.Instance.SetVoiceVolume);
+    }
+
+    private void InitializeButtons()
+    {
+        _applyButton.onClick.AddListener(SaveVolumes);
+        _audioButton.onClick.AddListener(OpenAudioSettings);
+        _graphicsButton.onClick.AddListener(OpenGraphics);
+        _subtitlesButton.onClick.AddListener(OpenSubtitles);
+    }
+
+    private void InitializeGraphicsSettings()
+    {
+        _outlineToggle.isOn = _outlineMaterial.GetFloat(IsActive) == 1f;
+        _outlineToggle.onValueChanged.AddListener(isOn =>
+        {
+            _outlineMaterial.SetFloat(IsActive, isOn ? 1f : 0f);
+        });
+    }
+
+    private void OpenAudioSettings()
+    {
+        OpenPanel(SettingsContext.Audio);
+    }
+
+    private void OpenGraphics()
+    {
+        OpenPanel(SettingsContext.Graphics);
+    }
+
+    private void OpenSubtitles()
+    {
+        OpenPanel(SettingsContext.Subtitles);
+    }
+
+    private void OpenPanel(SettingsContext settingsContext)
+    {
+        _settingsContext = settingsContext;
+
+        switch (_settingsContext)
+        {
+            case SettingsContext.Audio:
+                _graphicsSettingsPanel.SetActive(false);
+                _subtitlesSettingsPanel.SetActive(false);
+                _audioSettingsPanel.SetActive(true);
+                break;
+            case SettingsContext.Graphics:
+                _graphicsSettingsPanel.SetActive(true);
+                _subtitlesSettingsPanel.SetActive(false);
+                _audioSettingsPanel.SetActive(false);
+                break;
+            case SettingsContext.Subtitles:
+                _subtitlesSettingsPanel.SetActive(true);
+                _graphicsSettingsPanel.SetActive(false);
+                _audioSettingsPanel.SetActive(false);
+                break;
+            default:
+                throw new ArgumentOutOfRangeException();
+        }
+    }
+
+    private void SaveVolumes()
+    {
+        PlayerPrefs.SetFloat("MasterVolume", _masterSlider.value);
+        PlayerPrefs.SetFloat("MusicVolume", _musicSlider.value);
+        PlayerPrefs.SetFloat("SFXVolume", _sfxSlider.value);
+        PlayerPrefs.SetFloat("VoiceVolume", _voiceSlider.value);
+        PlayerPrefs.Save();
+    }
+}
