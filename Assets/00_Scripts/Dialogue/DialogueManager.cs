@@ -43,6 +43,12 @@ public class DialogueManager : MonoBehaviour
         {
             Destroy(gameObject);
         }
+        
+        dialogueData = Resources.Load<DialogueData>("DialogueData");
+        if (dialogueData == null)
+        {
+            Debug.LogError("DialogueData manquant dans le build !");
+        }
     }
 
     private void Start()
@@ -63,6 +69,9 @@ public class DialogueManager : MonoBehaviour
         fontDropdown.onValueChanged.AddListener(ChangeFont);
         
         StartDialogue();
+        
+        Debug.Log("DialogueData = " + dialogueData);
+        Debug.Log("Lines count = " + (dialogueData != null ? dialogueData.lines.Count : -1));
     }
 
     private void Update()
@@ -136,18 +145,22 @@ public class DialogueManager : MonoBehaviour
 
     public void StartDialogue()
     {
-        if (!subtitlesEnabled || dialogueData == null || dialogueData.lines.Count == 0)
+        if (dialogueData == null)
+        {
+            Debug.LogError("DialogueData NON ASSIGNÉ !");
             return;
+        }
+
+        if (dialogueData.lines == null || dialogueData.lines.Count == 0)
+        {
+            Debug.LogError("DialogueData vide !");
+            return;
+        }
 
         subtitleText.gameObject.SetActive(true);
 
         currentIndex = 0;
         ShowLine();
-
-        if (autoPlay)
-        {
-            dialogueCoroutine = StartCoroutine(AutoPlayRoutine());
-        }
     }
 
     public void RestartDialogue()
