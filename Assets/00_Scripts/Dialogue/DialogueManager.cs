@@ -43,7 +43,8 @@ public class DialogueManager : MonoBehaviour
     {
         subtitlesToggle.isOn = true;
         subtitlesEnabled = true;
-        subtitlesToggle.onValueChanged.AddListener(toggle => { ToggleSubtitles(subtitlesEnabled); });
+        subtitlesToggle.onValueChanged.AddListener(ToggleSubtitles);
+
         autoPlayToggle.isOn = true;
         autoPlay = true;
         autoPlayToggle.onValueChanged.AddListener(ToggleAutoPlay);
@@ -55,7 +56,7 @@ public class DialogueManager : MonoBehaviour
     {
         if (!subtitlesEnabled) return;
 
-        if (!autoPlay && Input.GetKeyDown(KeyCode.KeypadEnter))
+        if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
         {
             NextLine();
         }
@@ -73,6 +74,7 @@ public class DialogueManager : MonoBehaviour
         {
             StopDialogue();
             subtitleText.text = "";
+            subtitleText.gameObject.SetActive(false);
         }
     }
 
@@ -90,7 +92,7 @@ public class DialogueManager : MonoBehaviour
     {
         if (!subtitlesEnabled || dialogueData == null || dialogueData.lines.Count == 0)
             return;
-        
+
         subtitleText.gameObject.SetActive(true);
 
         currentIndex = 0;
@@ -114,8 +116,9 @@ public class DialogueManager : MonoBehaviour
         {
             StopCoroutine(dialogueCoroutine);
             dialogueCoroutine = null;
-            subtitleText.gameObject.SetActive(false);
         }
+
+        subtitleText.gameObject.SetActive(false);
     }
 
     void ShowLine()
@@ -137,10 +140,9 @@ public class DialogueManager : MonoBehaviour
 
     IEnumerator AutoPlayRoutine()
     {
-        while (subtitlesEnabled)
+        while (subtitlesEnabled && autoPlay)
         {
             yield return new WaitForSeconds(dialogueData.autoDelay);
-
             NextLine();
         }
     }
