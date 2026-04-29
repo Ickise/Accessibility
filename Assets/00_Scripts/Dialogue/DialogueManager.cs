@@ -1,0 +1,147 @@
+using System.Collections;
+using UnityEngine;
+using TMPro;
+using System.Collections.Generic;
+using UnityEngine.UI;
+
+[CreateAssetMenu(fileName = "DialogueData", menuName = "Dialogue/Test Dialogue")]
+public class DialogueData : ScriptableObject
+{
+    public List<string> lines = new();
+    public float autoDelay = 5f;
+}
+
+public class DialogueManager : MonoBehaviour
+{
+    public static DialogueManager instance;
+
+    [Header("Data")] public DialogueData dialogueData;
+
+    [Header("UI")] public TextMeshProUGUI subtitleText;
+    public Toggle subtitlesToggle;
+    public Toggle autoPlayToggle;
+
+    private bool subtitlesEnabled;
+    private bool autoPlay;
+
+    private int currentIndex = 0;
+    private Coroutine dialogueCoroutine;
+
+    private void Awake()
+    {
+        if (!instance)
+        {
+            instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
+
+    private void Start()
+    {
+        subtitlesToggle.isOn = true;
+        subtitlesEnabled = true;
+        subtitlesToggle.onValueChanged.AddListener(toggle => { ToggleSubtitles(subtitlesEnabled); });
+        autoPlayToggle.isOn = true;
+        autoPlay = true;
+        autoPlayToggle.onValueChanged.AddListener(ToggleAutoPlay);
+
+        StartDialogue();
+    }
+
+    private void Update()
+    {
+        if (!subtitlesEnabled) return;
+
+        if (!autoPlay && Input.GetKeyDown(KeyCode.KeypadEnter))
+        {
+            NextLine();
+        }
+    }
+
+    public void ToggleSubtitles(bool value)
+    {
+        subtitlesEnabled = value;
+
+        if (subtitlesEnabled)
+        {
+            RestartDialogue();
+        }
+        else
+        {
+            StopDialogue();
+            subtitleText.text = "";
+        }
+    }
+
+    public void ToggleAutoPlay(bool value)
+    {
+        autoPlay = value;
+
+        if (subtitlesEnabled)
+        {
+            RestartDialogue();
+        }
+    }
+
+    public void StartDialogue()
+    {
+        if (!subtitlesEnabled || dialogueData == null || dialogueData.lines.Count == 0)
+            return;
+        
+        subtitleText.gameObject.SetActive(true);
+
+        currentIndex = 0;
+        ShowLine();
+
+        if (autoPlay)
+        {
+            dialogueCoroutine = StartCoroutine(AutoPlayRoutine());
+        }
+    }
+
+    public void RestartDialogue()
+    {
+        StopDialogue();
+        StartDialogue();
+    }
+
+    public void StopDialogue()
+    {
+        if (dialogueCoroutine != null)
+        {
+            StopCoroutine(dialogueCoroutine);
+            dialogueCoroutine = null;
+            subtitleText.gameObject.SetActive(false);
+        }
+    }
+
+    void ShowLine()
+    {
+        subtitleText.text = dialogueData.lines[currentIndex];
+    }
+
+    void NextLine()
+    {
+        currentIndex++;
+
+        if (currentIndex >= dialogueData.lines.Count)
+        {
+            currentIndex = 0;
+        }
+
+        ShowLine();
+    }
+
+    IEnumerator AutoPlayRoutine()
+    {
+        while (subtitlesEnabled)
+        {
+            yield return new WaitForSeconds(dialogueData.autoDelay);
+
+            NextLine();
+        }
+    }
+}
