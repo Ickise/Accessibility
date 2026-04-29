@@ -6,7 +6,8 @@ public enum SettingsContext
 {
     Audio,
     Graphics,
-    Subtitles
+    Subtitles,
+    Input
 }
 
 public class SettingsController : MonoBehaviour
@@ -16,7 +17,7 @@ public class SettingsController : MonoBehaviour
     private static readonly int OutlineColor = Shader.PropertyToID("_OutlineColor");
 
     [Header("Common")] [SerializeField] private Button _applyButton;
-    
+
     [Header("Audio")] [SerializeField] private GameObject _audioSettingsPanel;
     [SerializeField] private Slider _masterSlider;
     [SerializeField] private Slider _musicSlider;
@@ -38,8 +39,11 @@ public class SettingsController : MonoBehaviour
     [Header("Subtitles")] [SerializeField] private GameObject _subtitlesSettingsPanel;
     [SerializeField] private Button _subtitlesButton;
 
+    [Header("Input")] [SerializeField] private Button _inputSettingsButton;
+    [SerializeField] private GameObject _inputSettingsPanel;
+
     private SettingsContext _settingsContext = SettingsContext.Audio;
-    
+
     private void Start()
     {
         InitializeAudioSettings();
@@ -77,6 +81,7 @@ public class SettingsController : MonoBehaviour
         _audioButton.onClick.AddListener(OpenAudioSettings);
         _graphicsButton.onClick.AddListener(OpenGraphics);
         _subtitlesButton.onClick.AddListener(OpenSubtitles);
+        _inputSettingsButton.onClick.AddListener(OpenInputSettings);
     }
 
     private void InitializeGraphicsSettings()
@@ -112,6 +117,11 @@ public class SettingsController : MonoBehaviour
         OpenPanel(SettingsContext.Subtitles);
     }
 
+    private void OpenInputSettings()
+    {
+        OpenPanel(SettingsContext.Input);
+    }
+
     private void OpenPanel(SettingsContext settingsContext)
     {
         _settingsContext = settingsContext;
@@ -119,28 +129,44 @@ public class SettingsController : MonoBehaviour
         switch (_settingsContext)
         {
             case SettingsContext.Audio:
+                _audioSettingsPanel.SetActive(true);
                 _graphicsSettingsPanel.SetActive(false);
                 _subtitlesSettingsPanel.SetActive(false);
-                _audioSettingsPanel.SetActive(true);
+                _inputSettingsPanel.SetActive(false);
                 _audioButton.interactable = false;
                 _graphicsButton.interactable = true;
                 _subtitlesButton.interactable = true;
+                _inputSettingsButton.interactable = true;
                 break;
             case SettingsContext.Graphics:
                 _graphicsSettingsPanel.SetActive(true);
+                _inputSettingsPanel.SetActive(false);
                 _subtitlesSettingsPanel.SetActive(false);
                 _audioSettingsPanel.SetActive(false);
                 _audioButton.interactable = true;
                 _graphicsButton.interactable = false;
                 _subtitlesButton.interactable = true;
+                _inputSettingsButton.interactable = true;
                 break;
             case SettingsContext.Subtitles:
                 _subtitlesSettingsPanel.SetActive(true);
+                _inputSettingsPanel.SetActive(false);
                 _graphicsSettingsPanel.SetActive(false);
                 _audioSettingsPanel.SetActive(false);
                 _audioButton.interactable = true;
                 _graphicsButton.interactable = true;
                 _subtitlesButton.interactable = false;
+                _inputSettingsButton.interactable = true;
+                break;
+            case SettingsContext.Input:
+                _inputSettingsPanel.SetActive(true);
+                _subtitlesSettingsPanel.SetActive(false);
+                _graphicsSettingsPanel.SetActive(false);
+                _audioSettingsPanel.SetActive(false);
+                _audioButton.interactable = true;
+                _graphicsButton.interactable = true;
+                _subtitlesButton.interactable = true;
+                _inputSettingsButton.interactable = false;
                 break;
             default:
                 throw new ArgumentOutOfRangeException();

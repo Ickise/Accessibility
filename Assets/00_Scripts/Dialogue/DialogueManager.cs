@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using TMPro;
 using System.Collections.Generic;
+using Mono.Cecil.Cil;
 using UnityEngine.UI;
 
 [CreateAssetMenu(fileName = "DialogueData", menuName = "Dialogue/Test Dialogue")]
@@ -37,6 +38,8 @@ public class DialogueManager : MonoBehaviour
     
     [SerializeField] private TMP_Dropdown fontDropdown;
     [SerializeField] private List<TMP_FontAsset> fonts;
+    
+    [SerializeField] private InputActionData nextLineAction;
 
     private void Awake()
     {
@@ -77,7 +80,7 @@ public class DialogueManager : MonoBehaviour
 
         if (!subtitlesEnabled) return;
 
-        if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+        if (nextLineAction && Input.GetKeyDown(nextLineAction.key))
         {
             NextLine();
         }

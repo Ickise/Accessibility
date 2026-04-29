@@ -13,9 +13,8 @@ MonoBehaviour:
   m_Name: DialogueData
   m_EditorClassIdentifier: Assembly-CSharp::DialogueData
   lines:
-  - Bonjour, je suis le narrateur qui va vous expliquer le jeu.
-  - Il n'y a pas de jeu dans cette build.
-  - "Par cons\xE9quent je n'ai rien \xE0 vous expliquer, je suis tout simplement
-    un test."
-  - "Cela a l'air de plut\xF4t bien fonctionner."
+  - "Enchant\xE9 !"
+  - Je suis un test.
+  - "Je me permets de v\xE9rifier que les sous-titres sont fonctionnels."
+  - "Le test semble concluant, relan\xE7ons le m\xEAme dialogue."
   autoDelay: 5
