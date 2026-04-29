@@ -34,6 +34,9 @@ public class DialogueManager : MonoBehaviour
     [SerializeField] private Image _backgroundImage;
     
     [SerializeField] private TMP_InputField fontSizeInput;
+    
+    [SerializeField] private TMP_Dropdown fontDropdown;
+    [SerializeField] private List<TMP_FontAsset> fonts;
 
     private void Awake()
     {
@@ -62,6 +65,8 @@ public class DialogueManager : MonoBehaviour
 
         fontSizeInput.onEndEdit.AddListener(UpdateFontSize);
         
+        fontDropdown.onValueChanged.AddListener(ChangeFont);
+        
         StartDialogue();
     }
 
@@ -76,6 +81,17 @@ public class DialogueManager : MonoBehaviour
         {
             NextLine();
         }
+    }
+    
+    void ChangeFont(int index)
+    {
+        if (fonts == null || fonts.Count == 0)
+            return;
+
+        if (index < 0 || index >= fonts.Count)
+            return;
+
+        subtitleText.font = fonts[index];
     }
     
     void UpdateFontSize(string value)
