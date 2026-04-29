@@ -20,12 +20,18 @@ public class DialogueManager : MonoBehaviour
     [Header("UI")] public TextMeshProUGUI subtitleText;
     public Toggle subtitlesToggle;
     public Toggle autoPlayToggle;
+    public Toggle subtitleBackgroundToggle;
 
     private bool subtitlesEnabled;
     private bool autoPlay;
 
     private int currentIndex = 0;
     private Coroutine dialogueCoroutine;
+
+    [SerializeField] private FlexibleColorPicker _backgroundColorPicker;
+    [SerializeField] private FlexibleColorPicker _fontColorPicker;
+
+    [SerializeField] private Image _backgroundImage;
 
     private void Awake()
     {
@@ -48,18 +54,29 @@ public class DialogueManager : MonoBehaviour
         autoPlayToggle.isOn = true;
         autoPlay = true;
         autoPlayToggle.onValueChanged.AddListener(ToggleAutoPlay);
+        
+        subtitleBackgroundToggle.isOn = false;
+        subtitleBackgroundToggle.onValueChanged.AddListener(EnableBackground);
 
         StartDialogue();
     }
 
     private void Update()
     {
+        _backgroundImage.color = _backgroundColorPicker.color;
+        subtitleText.color = _fontColorPicker.color;
+
         if (!subtitlesEnabled) return;
 
         if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
         {
             NextLine();
         }
+    }
+
+    private void EnableBackground(bool value)
+    {
+        _backgroundImage.gameObject.SetActive(value);
     }
 
     public void ToggleSubtitles(bool value)
