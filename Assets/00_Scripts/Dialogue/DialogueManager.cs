@@ -43,12 +43,6 @@ public class DialogueManager : MonoBehaviour
         {
             Destroy(gameObject);
         }
-        
-        dialogueData = Resources.Load<DialogueData>("DialogueData");
-        if (dialogueData == null)
-        {
-            Debug.LogError("DialogueData manquant dans le build !");
-        }
     }
 
     private void Start()
@@ -69,9 +63,6 @@ public class DialogueManager : MonoBehaviour
         fontDropdown.onValueChanged.AddListener(ChangeFont);
         
         StartDialogue();
-        
-        Debug.Log("DialogueData = " + dialogueData);
-        Debug.Log("Lines count = " + (dialogueData != null ? dialogueData.lines.Count : -1));
     }
 
     private void Update()
@@ -83,11 +74,11 @@ public class DialogueManager : MonoBehaviour
 
         if (nextLineAction && Input.GetKeyDown(nextLineAction.key))
         {
-            NextLine();
+            AdvanceLine();
         }
     }
     
-    void ChangeFont(int index)
+    private void ChangeFont(int index)
     {
         if (fonts == null || fonts.Count == 0)
             return;
@@ -98,7 +89,7 @@ public class DialogueManager : MonoBehaviour
         subtitleText.font = fonts[index];
     }
     
-    void UpdateFontSize(string value)
+    private void UpdateFontSize(string value)
     {
         if (float.TryParse(value, out float size))
         {
@@ -117,7 +108,7 @@ public class DialogueManager : MonoBehaviour
         _backgroundImage.gameObject.SetActive(value);
     }
 
-    public void ToggleSubtitles(bool value)
+    private void ToggleSubtitles(bool value)
     {
         subtitlesEnabled = value;
 
@@ -133,43 +124,46 @@ public class DialogueManager : MonoBehaviour
         }
     }
 
-    public void ToggleAutoPlay(bool value)
+    private void ToggleAutoPlay(bool value)
     {
         autoPlay = value;
 
-        if (subtitlesEnabled)
+        if (!subtitlesEnabled) return;
+        
+        if (autoPlay)
         {
-            RestartDialogue();
+            RestartAutoPlay();
+        }
+        else
+        {
+            if (dialogueCoroutine != null)
+                StopCoroutine(dialogueCoroutine);
         }
     }
 
-    public void StartDialogue()
+    private void StartDialogue()
     {
-        if (dialogueData == null)
-        {
-            Debug.LogError("DialogueData NON ASSIGNÉ !");
+        if (!subtitlesEnabled || dialogueData == null || dialogueData.lines.Count == 0)
             return;
-        }
-
-        if (dialogueData.lines == null || dialogueData.lines.Count == 0)
-        {
-            Debug.LogError("DialogueData vide !");
-            return;
-        }
 
         subtitleText.gameObject.SetActive(true);
 
         currentIndex = 0;
         ShowLine();
+
+        if (autoPlay)
+        {
+            RestartAutoPlay();
+        }
     }
 
-    public void RestartDialogue()
+    private void RestartDialogue()
     {
         StopDialogue();
         StartDialogue();
     }
 
-    public void StopDialogue()
+    private void StopDialogue()
     {
         if (dialogueCoroutine != null)
         {
@@ -180,12 +174,12 @@ public class DialogueManager : MonoBehaviour
         subtitleText.gameObject.SetActive(false);
     }
 
-    void ShowLine()
+    private void ShowLine()
     {
         subtitleText.text = dialogueData.lines[currentIndex];
     }
 
-    void NextLine()
+    private void NextLine()
     {
         currentIndex++;
 
@@ -196,8 +190,28 @@ public class DialogueManager : MonoBehaviour
 
         ShowLine();
     }
+    
+    private void AdvanceLine()
+    {
+        NextLine();
 
-    IEnumerator AutoPlayRoutine()
+        if (autoPlay)
+        {
+            RestartAutoPlay();
+        }
+    }
+    
+    private void RestartAutoPlay()
+    {
+        if (dialogueCoroutine != null)
+        {
+            StopCoroutine(dialogueCoroutine);
+        }
+
+        dialogueCoroutine = StartCoroutine(AutoPlayRoutine());
+    }
+
+    private IEnumerator AutoPlayRoutine()
     {
         while (subtitlesEnabled && autoPlay)
         {

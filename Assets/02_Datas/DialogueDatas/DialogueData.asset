@@ -17,4 +17,4 @@ MonoBehaviour:
   - Je suis un test.
   - "Je me permets de v\xE9rifier que les sous-titres sont fonctionnels."
   - "Le test semble concluant, relan\xE7ons le m\xEAme dialogue."
-  autoDelay: 5
+  autoDelay: 3
