@@ -32,6 +32,8 @@ public class DialogueManager : MonoBehaviour
     [SerializeField] private FlexibleColorPicker _fontColorPicker;
 
     [SerializeField] private Image _backgroundImage;
+    
+    [SerializeField] private TMP_InputField fontSizeInput;
 
     private void Awake()
     {
@@ -58,6 +60,8 @@ public class DialogueManager : MonoBehaviour
         subtitleBackgroundToggle.isOn = false;
         subtitleBackgroundToggle.onValueChanged.AddListener(EnableBackground);
 
+        fontSizeInput.onEndEdit.AddListener(UpdateFontSize);
+        
         StartDialogue();
     }
 
@@ -71,6 +75,20 @@ public class DialogueManager : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
         {
             NextLine();
+        }
+    }
+    
+    void UpdateFontSize(string value)
+    {
+        if (float.TryParse(value, out float size))
+        {
+            size = Mathf.Clamp(size, 10f, 200f);
+
+            subtitleText.fontSize = size;
+        }
+        else
+        {
+            Debug.Log("Entrée invalide : veuillez entrer un nombre.");
         }
     }
 
